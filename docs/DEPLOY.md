@@ -170,6 +170,12 @@ docker compose exec ekb python scripts/backup.py --db /app/runtime/console-live/
    答得上的问题不付这笔延迟；代价是最坏情况多查两次（见 §7 容量表）。
    接本地 Ollama 时规划层走原生 `/api/chat` 的 `think=false`：qwen3 系走 `/v1` 兼容端点会先把
    token 预算花在 thinking 上（实测 8.1 秒、正文为空、finish_reason=length），规划永远拿不到 JSON。
+10. 提问默认走两段式 `POST /api/query/stream`（SSE）：先送词法检索得到的依据，再送完整答案。
+    同一条问题实测首屏 217–234ms 看到「找到 N 条依据 + 第一段原文」，完整答案 3.1 秒；对照普通
+    `POST /api/query` 中位 3,330ms（同一栈、同一问题、5 次）。两段用的仍是 ekb 原生 Engine 与
+    Catalog，权限、覆盖率门槛、引用都不变，第二段 `candidate_k=6`（28 题 recall/MRR/nDCG 与 k=12
+    逐题一致，rerank 省约 200ms）。前端 `demo/console.html` 的「直接检索」模式用它，流断或端点
+    不存在时自动退回普通请求；助手模式（`/assistant/chat`）仍是单次返回，没做流式。
 
 ---
 

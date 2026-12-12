@@ -546,7 +546,7 @@ body.is-public .pub-badge{display:inline-flex}
    ============================================================ */
 const S = {
   identity: "reader", workspace: "handbook", docs: [], doc: null, meta: null, counts: {},
-  messages: [], debug: false, log: [], busy: false,
+  messages: [], debug: false, log: [], busy: false, stage: null,
   session: null, mode: "assistant", tab: "cite", public: false,
   tagFilter: null, tagIndex: {}, selected: new Set()
 };
@@ -1094,7 +1094,11 @@ function renderThread() {
   thread.innerHTML = '<div id="empty" class="empty hide"></div>' +
     S.messages.map((m, i) => m.role === "user"
       ? '<div class="msg user"><div class="who">你</div><div class="bubble"><div class="body">' + esc(m.text) + "</div></div></div>"
-      : aiMessage(m, i)).join("");
+      : aiMessage(m, i)).join("") +
+    // 两段式：依据先到、答案后到。这一段只在这个空档里出现，答案是空的时候不留痕迹。
+    (S.stage ? '<div class="msg assistant"><div class="who">检索</div><div class="bubble">' +
+      '<div class="body">已经找到 ' + esc(S.stage.n) + " 条依据（" + esc(S.stage.ms) + "ms），正在生成回答…</div>" +
+      "</div></div>" : "");
   thread.scrollTop = thread.scrollHeight;
   bindCite();
   if (S.tab === "log") renderLog();
@@ -1215,6 +1219,55 @@ function showCite(c) {
     '<div class="meta-line">这段文字就是回答的依据；引用只保证出处，不保证推论正确。</div>';
 }
 
+async function askStream(question) {
+  // 两段式：先等 citations（实测 230-260ms 就到），再等 answer。
+  // 端点不存在或流断了就返回 null，由调用方回落到普通 /api/query。
+  let res;
+  try {
+    res = await fetch("/api/query/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspace: S.workspace, question: question })
+    });
+  } catch (e) {
+    return null;
+  }
+  if (!res.ok || !res.body) return null;
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  const t0 = performance.now();
+  let buf = "", final = null, broken = false;
+  while (true) {
+    const step = await reader.read();
+    if (step.done) break;
+    buf += dec.decode(step.value, { stream: true });
+    let cut;
+    while ((cut = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      const evm = /^event: (.+)$/m.exec(block);
+      const dtm = /^data: (.+)$/m.exec(block);
+      if (!evm || !dtm) continue;
+      let payload;
+      try { payload = JSON.parse(dtm[1]); } catch (e) { continue; }
+      if (evm[1] === "citations") {
+        const n = (payload.citations || []).length;
+        S.stage = { n: n, ms: Math.round(performance.now() - t0) };
+        renderThread();
+        if (n) showCite(payload.citations[0]);
+      } else if (evm[1] === "answer") {
+        final = payload;
+      } else if (evm[1] === "error") {
+        broken = true;
+      }
+    }
+  }
+  S.stage = null;
+  renderThread();
+  if (broken || !final) return null;
+  return { data: final, ms: Math.round(performance.now() - t0) };
+}
+
 async function ask(text) {
   const question = (text != null ? text : $("question").value).trim();
   if (!question || S.busy) return;
@@ -1231,10 +1284,18 @@ async function ask(text) {
       data = { answer_status: "out_of_scope", reply: "助手服务暂时不可用（HTTP " + r.status + "）。可以切到「直接检索」继续查库。", suggestions: [] };
     }
   } else {
-    r = await api("/query", { method: "POST", body: { workspace: S.workspace, question: question, mode: "auto" } });
-    data = r.data || {};
-    if (r.status >= 400) {
-      toast("提问失败：HTTP " + r.status + (r.data && r.data.error ? " " + r.data.error.code : ""));
+    // 直接检索这张卡走两段式：依据先出来，答案随后补上；任何一段出问题都退回普通请求。
+    let streamed = null;
+    try { streamed = await askStream(question); } catch (e) { streamed = null; }
+    if (streamed) {
+      data = streamed.data || {};
+      r = { status: 200, data: data, ms: streamed.ms };
+    } else {
+      r = await api("/query", { method: "POST", body: { workspace: S.workspace, question: question, mode: "auto" } });
+      data = r.data || {};
+      if (r.status >= 400) {
+        toast("提问失败：HTTP " + r.status + (r.data && r.data.error ? " " + r.data.error.code : ""));
+      }
     }
   }
   addMessage({ role: "assistant", data, ms: r.ms, question: question });

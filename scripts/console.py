@@ -44,6 +44,7 @@ from pipeline.collect import run_all as run_collect  # noqa: E402
 from pipeline.export import csv_bytes, docx_bytes, md_bytes, safe_name, zip_bytes  # noqa: E402
 from pipeline.parse import UnsupportedFile, parse_bytes  # noqa: E402
 from pipeline.store import FileStore  # noqa: E402
+from query_stream import get_streamer  # noqa: E402
 
 PAGE = ROOT / "demo" / "console.html"
 LOCK = threading.Lock()
@@ -1343,7 +1344,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(403, {"error": {"code": "CONSOLE.PUBLIC_READONLY",
                                            "detail": "对外演示模式是只读的：可以提问，不能改资料"}})
                 return
-            if special in ("/query", "/assistant/chat") and self._rate_limited():
+            if special in ("/query", "/query/stream", "/assistant/chat") and self._rate_limited():
                 self._json(429, {"error": {"code": "CONSOLE.RATE_LIMITED",
                                            "detail": "每个访客每分钟最多 " + str(PUBLIC_RATE_LIMIT) + " 次提问"}})
                 return
@@ -1483,6 +1484,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if special == "/__batch":
             self._admin_batch()
+            return
+        if special == "/query/stream" and method == "POST":
+            self._query_stream()
             return
         if special == "/assistant" or special.startswith("/assistant/"):
             self._forward_assistant(method, special)
@@ -2350,6 +2354,68 @@ class Handler(BaseHTTPRequestHandler):
             "active_documents": active,
             "data_dir": str(DB_PATH.parent),
         }
+
+    def _sse_open(self):
+        """SSE 头：HTTP/1.1 下用 Connection: close 收尾，写完主动关。"""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+    def _sse(self, event: str, payload: dict) -> bool:
+        """写一条 SSE 消息；客户端走了就返回 False，由调用方收尾。"""
+        try:
+            body = "event: " + event + "\ndata: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
+            self.wfile.write(body.encode("utf8"))
+            self.wfile.flush()
+            return True
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return False
+
+    def _query_stream(self):
+        """两段式问答：先送词法检索到的依据，再送完整答案。
+
+        与 /api/query 的差别只在时机，不在结论：两段都走 ekb 原生 Engine，
+        权限、覆盖率门槛、引用口径完全一致；最终答案以 answer 那条为准，
+        citations 那条明确标了 stage=lexical 是「先看到的依据」。
+        """
+        try:
+            body = json.loads(self._raw_body or b"{}")
+        except ValueError:
+            self._json(422, {"error": {"code": "CONSOLE.BAD_JSON", "detail": "body 不是合法 JSON"}})
+            return
+        question = str(body.get("question") or "").strip()
+        workspace = str(body.get("workspace") or ORG_WORKSPACE).strip()
+        if not question or len(question) > 2000:
+            self._json(422, {"error": {"code": "CONSOLE.BAD_QUESTION",
+                                       "detail": "问题不能为空，也不能超过 2000 字"}})
+            return
+        identity = self._client_identity()
+        token = IDENTITIES.get(identity)
+        if not token:
+            self._json(401, {"error": {"code": "CONSOLE.UNAUTHENTICATED", "detail": "请先登录"}})
+            return
+        if CONFIG_PATH is None:
+            self._json(503, {"error": {"code": "CONSOLE.NO_CONFIG",
+                                       "detail": "没有 config.json，流式检索不可用"}})
+            return
+        try:
+            streamer = get_streamer(str(CONFIG_PATH))
+            actor = streamer.actor_for(token)
+        except Exception as exc:  # noqa: BLE001 - 构造失败要退回普通 /api/query，不能把页面卡死
+            self._json(503, {"error": {"code": "CONSOLE.STREAM_UNAVAILABLE",
+                                       "detail": str(exc)[:200]}})
+            return
+        self._sse_open()
+        started = time.perf_counter()
+        for event, payload in streamer.stages(actor, workspace, question):
+            payload["workspace"] = workspace
+            if not self._sse(event, payload):
+                return
+        self._sse("done", {"elapsed_ms": round((time.perf_counter() - started) * 1000, 1)})
 
     def _forward(self, method: str):
         parsed = urlparse(self.path)
