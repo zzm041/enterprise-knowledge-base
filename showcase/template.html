@@ -3,405 +3,415 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Enterprise Knowledge Base · 可验证演示入口</title>
+<title>Enterprise Knowledge Base · 企业知识库</title>
 <style>
-  :root{
-    --ink:#14161a; --ink-2:#3d434d; --ink-3:#6b7280; --line:#e3e3dd;
-    --bg:#faf9f6; --panel:#ffffff; --dark:#12161c; --dark-2:#1b2129;
-    --acc:#0b6b53; --acc-soft:#e8f2ee; --warn:#8a5a00; --warn-soft:#fdf3e0;
-    --bad:#8f2d2d; --bad-soft:#fbeaea; --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
-  h2{font-size:19px}
-  h3{font-size:15px}
-  p{margin:.5em 0}
-  code,.mono{font-family:var(--mono);font-size:.88em}
-  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-
-  /* header */
-  header{background:var(--dark);color:#eef1f4;padding:44px 0 38px}
-  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3b5}
-  header h1{font-size:31px;margin:10px 0 12px;color:#fff;line-height:1.24}
-  header .lede{color:#b9c4cf;max-width:78ch;font-size:15px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-  .chip{font-family:var(--mono);font-size:11.5px;padding:4px 9px;border-radius:3px;
-    border:1px solid #33404d;color:#c9d4de;background:#1a2230}
-  .chip.ok{border-color:#2f6b57;color:#9fd8c4;background:#14251f}
-  .meta-line{margin-top:18px;font-family:var(--mono);font-size:11.5px;color:#7d8b99;word-break:break-all}
-
-  /* layout */
-  section{padding:38px 0 6px}
-  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:20px}
-  .sec-head .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
-  .sec-head .hint{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
-  .grid{display:grid;gap:16px}
-  .g2{grid-template-columns:1fr 1fr}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
-  .g2>*,.g3>*{min-width:0}
-
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
-  .card.tight{padding:14px 16px}
-  .card h3{margin-bottom:10px;display:flex;align-items:center;gap:8px}
-  .card h3 .tag{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--ink-3);
-    border:1px solid var(--line);border-radius:3px;padding:1px 6px}
-  .muted{color:var(--ink-3)}
-  .small{font-size:13px}
-  .xs{font-size:12px}
-
-  /* code block */
-  pre{margin:0;background:var(--dark-2);color:#dfe6ec;border-radius:5px;padding:13px 15px;
-    font-family:var(--mono);font-size:12.4px;line-height:1.65;overflow:auto}
-  pre .k{color:#8ec7ff}
-  pre .s{color:#a9d99a}
-  pre .c{color:#7f8b98}
-  .cmd{position:relative}
-  .cmd button{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:11px;
-    background:#2b3540;color:#c8d3de;border:1px solid #3c4854;border-radius:3px;padding:3px 8px;cursor:pointer}
-  .cmd button:hover{background:#36424f}
-
-  /* kv table */
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
-  tr:last-child td{border-bottom:none}
-  td.mono,th.mono{font-family:var(--mono);font-size:12.3px}
-  .rt{text-align:right}
-  .pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:99px}
-  .pill.ok{background:var(--acc-soft);color:var(--acc)}
-  .pill.warn{background:var(--warn-soft);color:var(--warn)}
-  .pill.bad{background:var(--bad-soft);color:var(--bad)}
-
-  /* metrics */
-  .metric{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
-  .metric .v{font-family:var(--mono);font-size:30px;line-height:1.1;letter-spacing:-.02em}
-  .metric .l{font-size:12.5px;color:var(--ink-3);margin-top:6px}
-  .metric .sub{font-size:11.5px;color:var(--ink-3);font-family:var(--mono);margin-top:4px}
-
-  /* checks */
-  ul.checks{list-style:none;margin:0;padding:0}
-  ul.checks li{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px dashed #ededE7;font-size:13.5px}
-  ul.checks li:last-child{border-bottom:none}
-  ul.checks li .tick{color:var(--acc);font-family:var(--mono);font-size:12px;width:34px;flex:none}
-
-  /* pipeline */
-  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
-  .pipe .step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 13px;position:relative}
-  .pipe .step .t{font-size:13px;font-weight:600;margin-bottom:5px}
-  .pipe .step .d{font-size:11.8px;color:var(--ink-3);line-height:1.5}
-  .pipe .step .ix{position:absolute;top:-9px;left:11px;background:var(--bg);padding:0 5px;
-    font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
-  .pipe .step.opt{border-style:dashed}
-  .arrow{align-self:center;color:#c3c7cc;font-family:var(--mono);font-size:14px;flex:none}
-
-  /* quote */
-  blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--acc-soft);
-    font-size:13.5px;color:#1d4b3e;border-radius:0 4px 4px 0}
-  .note{border:1px solid var(--warn-soft);background:var(--warn-soft);border-radius:5px;padding:11px 14px;font-size:13px;color:#5d4100}
-  .honest{border:1px solid var(--bad-soft);background:var(--bad-soft);border-radius:5px;padding:11px 14px;font-size:13px;color:#6b2323}
-
-  footer{margin-top:46px;padding:26px 0 44px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12px}
-  footer .mono{font-size:11.3px}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--dark);color:#eaf0f5;
-    font-family:var(--mono);font-size:12px;padding:8px 14px;border-radius:4px;opacity:0;transition:.25s;pointer-events:none}
-  .toast.show{opacity:1}
-  @media print{
-    header{background:#fff;color:#000;border-bottom:1px solid #000}
-    header h1{color:#000}header .lede,.meta-line{color:#333}
-    .chip{color:#333;border-color:#999;background:#fff}
-    body{font-size:12px}.card{break-inside:avoid}
-    pre{background:#f2f2f2;color:#111}
-  }
+:root{--ink:#182320;--ink2:#465553;--muted:#73817d;--paper:#f5f4ef;--panel:#fffefa;--line:#dcdad0;--accent:#19665b;--accent2:#124c44;--soft:#e6f0ec;--dark:#10201d;--mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;--serif:"Iowan Old Style","Noto Serif SC","Songti SC",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,p{margin-top:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.skip{position:fixed;top:-100px;left:16px;z-index:20;background:#fff;padding:10px 16px}
+.skip:focus{top:10px}
+.site-header{position:sticky;top:0;z-index:10;background:rgba(245,244,239,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:62px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand i{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--accent);color:#fff;font-family:var(--mono);font-size:13px;font-style:normal}
+.brand small{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
+nav{display:flex;gap:24px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:13px;color:var(--ink2)}
+nav a:hover{color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:58px;align-items:center;padding-top:70px;padding-bottom:72px;position:relative}
+.hero:before{content:"";position:absolute;right:-120px;top:20px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(25,102,91,.10),transparent 68%);z-index:-1}
+.eyebrow,.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.07em;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(2.6rem,5.6vw,4.8rem);line-height:1.08;letter-spacing:-.055em;font-weight:800;margin-bottom:24px}
+h1 em{font-family:var(--serif);font-weight:500;font-style:italic;color:var(--accent2);letter-spacing:-.03em}
+.lead{font-size:17px;color:var(--ink2);max-width:35em;margin-bottom:24px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.hero-tags span{font-size:12px;color:var(--accent2);background:var(--soft);border:1px solid #cde0d9;border-radius:99px;padding:4px 10px}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 18px;border-radius:999px;text-decoration:none;font-weight:650;font-size:14px;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent2)}
+.btn.ghost{color:var(--accent2)}.btn.ghost:hover{background:var(--soft)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0}
+.mock{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 55px rgba(16,32,29,.12);overflow:hidden;position:relative}
+.mock:after{content:"响应结构示意";position:absolute;right:14px;top:13px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.mock-bar{display:flex;align-items:center;gap:6px;padding:12px 15px;background:#e9eee9;border-bottom:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:#b6c2bb}
+.mock-content{padding:22px 22px 20px}
+.mock-q{font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:8px;padding-right:80px;word-break:break-word}
+.mock-answer{background:#f1f6f2;border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.7;margin-bottom:16px;word-break:break-word}
+.cite-row{display:flex;flex-wrap:wrap;gap:7px}
+.cite{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid #cbdcd6;color:var(--accent2);background:#f9fcf9}
+.mock-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)}
+.mock-steps span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-family:var(--mono);font-size:23px;line-height:1.2;color:var(--accent2);letter-spacing:-.02em}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.section{padding:68px 0}.section.alt{background:#edeee8}
+.section-head{max-width:820px;margin-bottom:34px}
+.kicker{margin-bottom:11px}
+h2{font-size:clamp(1.7rem,3vw,2.55rem);line-height:1.25;letter-spacing:-.04em;font-weight:750;margin-bottom:12px}
+.sub{color:var(--ink2);font-size:15.5px;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 23px}
+.card .tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:10px}
+.card h3{font-size:17px;letter-spacing:-.015em;margin-bottom:8px}.card p{font-size:14px;color:var(--ink2);margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px;position:relative}
+.step .ix{font-family:var(--mono);font-size:10px;color:var(--accent);display:block;margin-bottom:7px}
+.step .t{font-size:13.5px;font-weight:650;margin-bottom:4px}.step .d{font-size:12px;color:var(--muted);line-height:1.55}
+.arrow{align-self:center;color:#b1bfb9;font-family:var(--mono);font-size:13px}
+.principles{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:22px}
+.principle{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px 19px}
+.principle b{display:block;font-size:14px;margin-bottom:5px}.principle p{font-size:13px;color:var(--ink2);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px 18px}
+.metric .v{font-family:var(--mono);font-size:28px;line-height:1.15;color:var(--accent2);letter-spacing:-.03em}
+.metric .l{font-size:12px;color:var(--muted);margin-top:6px}.metric .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px}
+.eval-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:21px 22px}
+.panel h3{font-size:16px;margin-bottom:12px}.panel p,.panel li{font-size:13.5px;color:var(--ink2)}
+.panel ul{margin:0;padding-left:18px}.panel li{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:3px 8px;color:var(--ink2);background:#fbfaf5}
+.chip.ok{border-color:#bcd9cd;color:var(--accent2);background:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.mono{font-family:var(--mono);font-size:12px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--accent2)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:9px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:flex-start}
+.checks li:last-child{border-bottom:0}
+.checks .tick{font-family:var(--mono);color:var(--accent);font-size:11px;flex:none;margin-top:2px}
+pre{margin:0 0 12px;background:var(--dark);color:#dfeae5;border-radius:8px;padding:14px 15px;font-family:var(--mono);font-size:11.5px;line-height:1.65;overflow:auto}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.link-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:19px 20px;text-decoration:none;position:relative;transition:.18s}
+.link-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.link-card b{font-size:15px;display:block;margin-bottom:5px}.link-card span{font-size:12.5px;color:var(--ink2)}
+.link-card i{position:absolute;right:17px;top:15px;color:var(--accent);font-style:normal}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 18px;margin-top:15px}
+summary{cursor:pointer;padding:15px 0;font-size:14px;font-weight:650}
+details .inner{padding:0 0 18px}
+.verify-box{background:var(--dark);color:#e4eee9;border-radius:16px;padding:32px 36px}
+.verify-box .kicker{color:#8fd0bd}.verify-box h2{color:#fff}.verify-box p{color:#bfd2ca;font-size:14px}
+.verify-box .verify-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.verify-box .verify-points span{border:1px solid #3b5a53;border-radius:99px;padding:4px 10px;font-size:12px;color:#bfe1d3}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.footer-lines p{margin:0 0 3px}.footer-lines .mono{font-size:11px}
+footer a{color:var(--accent2)}
+@media(max-width:940px){.hero{grid-template-columns:1fr;gap:38px;padding-top:48px}.metrics,.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr}}
+@media(max-width:650px){.wrap{padding:0 16px}.site-header{position:static}.header-inner{align-items:flex-start;flex-direction:column;padding:14px 0;gap:8px}nav{gap:15px}.hero{padding-top:38px;padding-bottom:46px}h1{font-size:2.6rem}.section{padding:46px 0}.grid3,.grid2,.eval-grid,.principles{grid-template-columns:1fr}.metrics,.stats{grid-template-columns:repeat(2,1fr)}.verify-box{padding:25px 21px}.flow .arrow{display:none}.step{flex:1 1 100%}.panel{padding:17px}table{font-size:12px}th,td{padding:7px 6px}}
+@media print{.site-header,.actions,.toast{display:none}body{background:#fff}.section{padding:28px 0}.card,.panel,.metric{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="kicker">Enterprise Knowledge Base · 可验证演示入口</div>
-    <h1>一个本地可跑、结果可核的企业知识库服务</h1>
-    <p class="lede">FastAPI + SQLite：文本/Markdown 入库与版本归档、租户/工作区/可见范围三层权限、BM25 检索与显式覆盖门槛、<strong>抽取式回答</strong>（非 LLM 生成）与精确到字符偏移的版本化引用。本页所有数字都从仓库内的报告文件生成，可逐项复算。</p>
-    <div class="chips" id="chips"></div>
-    <div class="meta-line" id="meta-line"></div>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#main"><i>E</i>Enterprise Knowledge Base<small>企业知识库</small></a>
+    <nav aria-label="页面导航">
+      <a href="#overview">项目概览</a>
+      <a href="#capabilities">系统能力</a>
+      <a href="#architecture">架构</a>
+      <a href="#eval">评测</a>
+      <a href="#evidence">证据与复现</a>
+      <a href="https://github.com/zzm041/enterprise-knowledge-base">GitHub ↗</a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-
-  <section>
-    <div class="sec-head"><span class="n">01</span><h2>一次真实调用</h2>
-      <span class="hint">独立 Uvicorn 进程 · 真 localhost HTTP · 合成数据</span></div>
-    <div class="grid g2">
-      <div class="card">
-        <h3>请求 <span class="tag">POST /query</span></h3>
-        <pre id="req-block"></pre>
-        <h3 style="margin-top:16px">运行检查 <span class="tag" id="demo-checks-count"></span></h3>
-        <ul class="checks" id="demo-checks"></ul>
+<main id="main">
+  <section class="wrap hero" id="overview">
+    <div>
+      <p class="eyebrow">个人项目 · 独立 RAG 专项</p>
+      <h1>让企业文档<br><em>有出处</em>地回答</h1>
+      <p class="lead">一个面向企业内部文档的本地知识库：支持导入与版本管理、BM25 与向量混合检索、重排、租户/工作区/可见范围过滤，以及带引用、可回溯来源的回答。</p>
+      <div class="hero-tags">
+        <span>FastAPI</span><span>SQLite</span><span>bge-m3</span><span>bge-reranker-v2-m3</span><span>BM25 · RRF</span><span>本地运行</span>
       </div>
-      <div class="card">
-        <h3>响应 <span class="tag" id="demo-tag"></span></h3>
-        <pre id="resp-block"></pre>
-        <h3 style="margin-top:16px">引用可回溯 <span class="tag">citations[0]</span></h3>
-        <table id="cit-table"></table>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/zzm041/enterprise-knowledge-base">查看 GitHub 源码</a>
+        <a class="btn ghost" href="#architecture">看一次提问如何流转</a>
       </div>
+      <p class="meta">2026.10 · 独立 RAG 专项（基于 property-ai 知识服务抽象） · 默认摘录式回答，可接本地模型</p>
     </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card tight">
-        <h3>检索轨迹 <span class="tag">trace</span></h3>
-        <table id="trace-table"></table>
-      </div>
-      <div class="card tight">
-        <h3>同一次运行里的失败样本 <span class="tag">坏例</span></h3>
-        <div id="badcase"></div>
+    <div class="mock" aria-label="回答结构示意">
+      <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="mock-content">
+        <div class="mock-q" id="demo-question">POST /query</div>
+        <div class="mock-answer" id="demo-answer">加载中…</div>
+        <div class="cite-row" id="demo-citations"></div>
+        <div class="mock-steps"><span>权限过滤</span><span>→</span><span>BM25 + 向量召回</span><span>→</span><span>重排</span><span>→</span><span>生成前后复核</span><span>→</span><span>带引用返回</span></div>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="sec-head"><span class="n">02</span><h2>链路与默认配置</h2>
-      <span class="hint">虚线为可选适配器，默认不启动模型</span></div>
-    <div class="pipe" id="pipe"></div>
-    <div class="note" style="margin-top:14px">
-      <strong>默认路径不加载模型。</strong>检索用 BM25 加显式词法覆盖门槛（低于门槛即不入选）；回答是抽取式，直接从命中片段摘录并附偏移量。
-      向量（dense）、混合 RRF、rerank 都是可替换的适配器，经 HTTP 合同测试，需要显式配置才启用——所以本页的 0.90 是<em>词法检索</em>的数字，不是 embedding 质量。
-    </div>
+  <section class="wrap" style="padding-top:0">
+    <div class="stats" id="stats"></div>
   </section>
 
-  <section>
-    <div class="sec-head"><span class="n">03</span><h2>权限边界</h2>
-      <span class="hint">这些不是文档承诺，是同一次运行里被断言的 HTTP 状态码</span></div>
-    <div class="card tight"><table id="perm-table"></table></div>
-    <blockquote id="perm-quote"></blockquote>
-  </section>
-
-  <section>
-    <div class="sec-head"><span class="n">04</span><h2>28 题检索评测</h2>
-      <span class="hint" id="eval-run-id"></span></div>
-    <div class="grid g3" id="metrics"></div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card tight">
-        <h3>数据集构成</h3>
-        <table id="dataset-table"></table>
+  <section class="section alt" id="capabilities">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">01 / 项目是什么</p>
+        <h2>从文档入库到带引用的回答，整条链路在本地可运行。</h2>
+        <p class="sub">项目最初从 property-ai 的知识服务抽象出来，作为一个独立的 RAG 专项，用 28 题合成开发集验证检索、权限和引用行为。它不是生产 SaaS，评测集也不是独立盲测。</p>
       </div>
-      <div class="card tight">
-        <h3>已知坏例 <span class="tag">不藏</span></h3>
-        <table id="badcase-table"></table>
-      </div>
-    </div>
-    <div class="card tight" style="margin-top:16px">
-      <h3>覆盖门槛开关的消融 <span class="tag">同数据集 · 两次真实运行</span></h3>
-      <table id="ablation-table"></table>
-      <p class="xs muted" id="ablation-note" style="margin-top:10px"></p>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card tight">
-        <h3>逐题轨迹（节选）</h3>
-        <table id="cases-table"></table>
-      </div>
-      <div class="card tight">
-        <h3>两次独立运行的对照</h3>
-        <table id="repeat-table"></table>
-        <p class="xs muted" style="margin-top:10px">同脚本、同数据集、不同时间两次运行指标一致，说明结果可复现；不等于泛化能力。</p>
+      <div class="grid3">
+        <article class="card">
+          <span class="tag">文档与版本</span>
+          <h3>导入、分块与版本管理</h3>
+          <p>支持文本/Markdown 导入与切块，保留字符偏移；文档以不可变版本保存，支持归档、版本对比与当前有效版本检索。当前 demo 还提供 PDF 文字层、扫描件 OCR、图片 OCR 和本地视觉模型读图配置。</p>
+        </article>
+        <article class="card">
+          <span class="tag">检索与重排</span>
+          <h3>BM25 + dense + hybrid</h3>
+          <p>词法检索 BM25 与 bge-m3 向量检索，hybrid 通过 RRF 合并候选，再由 bge-reranker-v2-m3 重排。BM25 设有词法覆盖门槛，用来控制负向问题的误答。</p>
+        </article>
+        <article class="card">
+          <span class="tag">权限与引用</span>
+          <h3>先过滤，再检索，再复核</h3>
+          <p>租户、工作区、可见范围在检索前通过 SQL 过滤，只取当前有效版本；生成前后各复核一次权限与版本。引用带文档、版本与字符偏移，证据不足返回 insufficient_knowledge。</p>
+        </article>
+        <article class="card">
+          <span class="tag">回答方式</span>
+          <h3>默认摘录，也可接入本地模型</h3>
+          <p>默认从命中片段摘录答案，保证回答内容来自原文；配置本地 Ollama 模型后可切换到生成式回答，输出结构经 Pydantic 校验，引用必须落在已选片段内，否则拒答或返回错误。</p>
+        </article>
+        <article class="card">
+          <span class="tag">本地控制台</span>
+          <h3>可操作的 Web 界面</h3>
+          <p>本地 demo 提供知识库文档列表、文档导入与版本对比、带引用的问答页、引用片段与文档详情、助手模式、运行自检和流式提问。控制台与 API 同源部署，适合本地演示和排查。</p>
+        </article>
+        <article class="card">
+          <span class="tag">模型网关</span>
+          <h3>模型适配与检索逻辑解耦</h3>
+          <p>检索、权限和版本逻辑留在 FastAPI / SQLite；嵌入、重排与本地 chat 由同一回环 HTTP 网关提供（/v1/embeddings、/v1/rerank、/v1/chat/completions），默认不启动 Ollama 也能使用摘录式链路。</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="sec-head"><span class="n">05</span><h2>怎么自己验证</h2>
-      <span class="hint">三级：看 → 跑 → 核</span></div>
-    <div class="grid">
-      <div class="card">
-        <h3>L1 · 不装环境也能核对</h3>
-        <p class="small muted">下面每个数字都写清了出处文件与字段；打开文件搜字段名即可对上。</p>
-        <div class="cmd"><pre id="cmd-l1"></pre><button data-copy="cmd-l1">复制</button></div>
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">02 / 架构与流程</p>
+        <h2>先确定“谁可以看”，再决定“哪段最相关”。</h2>
+        <p class="sub">下面是仓库中 /query 的主链路。权限过滤不是生成后的补丁，而是检索之前的边界。</p>
       </div>
-      <div class="card">
-        <h3>L2 · 无模型一键复算</h3>
-        <p class="small muted">只装 Python 依赖，不下载模型、不起 Docker：跑测试、跑评测、跑 HTTP 演示，再与本页数字比对。</p>
-        <div class="cmd"><pre id="cmd-l2"></pre><button data-copy="cmd-l2">复制</button></div>
+      <div class="flow" id="pipeline"></div>
+      <div class="principles">
+        <div class="principle"><b>引用不是装饰</b><p>回答附带文档 ID、版本和字符偏移；生成模式下还会校验引用 ID 必须属于本轮已选片段，避免引用越权或指错来源。</p></div>
+        <div class="principle"><b>失败时明确拒答</b><p>证据不足、权限变化或版本失效返回 insufficient_knowledge；模型输出不通过严格 schema 或引用校验时，不把自由文本当成可用答案。</p></div>
+        <div class="principle"><b>默认不依赖公网</b><p>检索与权限逻辑可在本地运行；配置本地模型网关后使用本地 bge-m3、bge-reranker-v2-m3 与 Ollama 模型，不把数据发给公有云 API。</p></div>
+        <div class="principle"><b>可复算的证据</b><p>页面中的评测指标与 HTTP 检查从仓库报告生成；源码、命令与 JSON 证据可在 GitHub 仓库中逐项查看。</p></div>
       </div>
     </div>
-    <div class="honest" style="margin-top:14px">
-      <strong>L3 未做，也不声称：</strong>没有盲测集、没有真实客户数据、没有并发/QPS 压测、没有 SSO/TLS/限流/HA，也没有把"抽取式演示 + fixture rerank + 28 题开发集 + 17 次固定证据生成"拼成"端到端 LLM-RAG 准确率"。
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">03 / 我做了什么</p>
+        <h2>一个可以拆开检查的 RAG 服务。</h2>
+      </div>
+      <div class="grid2">
+        <article class="card">
+          <span class="tag">检索服务</span>
+          <h3>FastAPI 服务与混合检索</h3>
+          <p>实现文档入库、切块、BM25 检索、可选 dense/hybrid 检索、RRF 合并和重排适配；服务接口与控制台通过同源方式访问，检索层与模型适配层解耦。</p>
+        </article>
+        <article class="card">
+          <span class="tag">权限与版本</span>
+          <h3>多租户访问控制与引用校验</h3>
+          <p>在 SQL 层按 tenant / workspace / audience 过滤，只取当前有效版本；生成前后复核权限和文档版本，引用精确到字符偏移，归档文档退出召回。</p>
+        </article>
+        <article class="card">
+          <span class="tag">生成与评测</span>
+          <h3>严格输出校验与可复现评测</h3>
+          <p>Pydantic 校验回答结构与引用 ID；自建 28 题合成开发集（20 可答、8 负向），对比 BM25、dense、hybrid 与生成式小样本，保留坏例和重复运行记录。</p>
+        </article>
+        <article class="card">
+          <span class="tag">交互与工具</span>
+          <h3>控制台、助手与 MCP</h3>
+          <p>提供本地控制台、文档版本对比、批量导入导出、流式问答、助手 ReAct 模式与 MCP server；模型未配置时仍可使用摘录式检索问答。</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section>
-    <div class="sec-head"><span class="n">06</span><h2>每个数字的出处</h2>
-      <span class="hint">值 ← 文件 ← 字段</span></div>
-    <div class="card tight"><table id="prov-table"></table></div>
-  </section>
-
-  <section>
-    <div class="sec-head"><span class="n">07</span><h2>边界声明</h2>
-      <span class="hint">写清楚做不到什么，比写做到了什么更可信</span></div>
-    <div class="grid g2">
-      <div class="card tight"><h3>评测口径</h3><ul class="checks" id="limits"></ul></div>
-      <div class="card tight"><h3>系统边界</h3><ul class="checks" id="bounds"></ul></div>
+  <section class="section alt" id="eval">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">04 / 评测与边界</p>
+        <h2>0.90 是合成开发集上的检索基线，不是线上准确率。</h2>
+        <p class="sub">28 题由人工编写，和语料同时构建，用于验证检索、权限与引用行为；它不能替代独立盲测、真实企业语料或线上指标。</p>
+      </div>
+      <div class="chips" id="eval-chips"></div>
+      <div class="metrics" id="eval-metrics"></div>
+      <div class="eval-grid">
+        <div class="panel">
+          <h3>这个基线说明了什么</h3>
+          <p id="eval-mode"></p>
+          <p id="eval-dataset"></p>
+          <div id="bad-cases"></div>
+          <div id="ablation"></div>
+        </div>
+        <div class="panel">
+          <h3>换到 dense、hybrid 或生成模式</h3>
+          <p>仓库的 evals-rag/ 目录保留了不同检索模式与生成式小样本（Qwen3-8B + hybrid + rerank）的评测记录；抽取式与生成式的负向表现不同，不能混写成同一个指标。</p>
+          <p>默认链路是摘录式回答；配置本地模型后可切换生成式回答，并通过严格引用 schema 校验。更完整的对比、坏例和复现方式以仓库评测记录为准。</p>
+          <p class="mono" id="eval-run"></p>
+        </div>
+      </div>
+      <details>
+        <summary>查看复算命令与证据来源</summary>
+        <div class="inner">
+          <p class="mono">页面数字与 data.json 同源；以下命令可在仓库根目录复算。</p>
+          <pre id="cmd-l1"></pre>
+          <pre id="cmd-l2"></pre>
+          <div id="provenance"></div>
+        </div>
+      </details>
     </div>
   </section>
 
-  <footer>
-    <div id="foot-lines"></div>
-    <p class="mono" id="foot-sha"></p>
-  </footer>
+  <section class="section" id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">05 / 证据与复现</p>
+        <h2>看得见的检查结果，也看得见它的边界。</h2>
+        <p class="sub">演示报告记录了真实 localhost HTTP 调用：匿名访问 401、跨租户读取 404、只读角色写操作 403、归档后检索返回 insufficient_knowledge。</p>
+      </div>
+      <div class="eval-grid">
+        <div class="panel">
+          <h3>HTTP 演示检查</h3>
+          <ul class="checks" id="demo-checks"></ul>
+        </div>
+        <div class="panel">
+          <h3>权限路径验证</h3>
+          <table><thead><tr><th>操作</th><th>结果</th><th>含义</th></tr></thead><tbody id="perm-rows"></tbody></table>
+          <p class="mono" id="perm-note" style="margin-top:12px"></p>
+        </div>
+      </div>
+      <div class="verify-box" style="margin-top:18px">
+        <p class="kicker">验证范围</p>
+        <h2>本地可运行、结果可复算，但仍是个人验证项目。</h2>
+        <p>当前代码包含检索、权限、版本、引用、控制台、文档导入和本地模型适配；测试与 HTTP 检查记录保存在仓库中。页面展示的是冻结基线与历史报告，不代表生产并发、容量或线上 SLA。</p>
+        <div class="verify-points"><span>本地部署</span><span>合成开发集 28 题</span><span>报告与数据可追溯</span><span>默认摘录式回答</span><span>可选本地模型</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="links">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">06 / 源码与文档</p>
+        <h2>从仓库开始读。</h2>
+      </div>
+      <div class="links">
+        <a class="link-card" href="https://github.com/zzm041/enterprise-knowledge-base"><i>↗</i><b>GitHub 源码仓库</b><span>完整源码、测试、评测与报告。</span></a>
+        <a class="link-card" href="https://github.com/zzm041/enterprise-knowledge-base/blob/main/demo/README.md"><i>↗</i><b>本地 demo 说明</b><span>控制台、模型网关与默认运行方式。</span></a>
+        <a class="link-card" href="https://github.com/zzm041/enterprise-knowledge-base/tree/main/evals-rag"><i>↗</i><b>评测记录</b><span>不同检索模式与生成式小样本结果。</span></a>
+      </div>
+    </div>
+  </section>
 </main>
-<div class="toast" id="toast">已复制</div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-lines" id="footer-lines"></div>
+    <div class="footer-lines"><p>个人独立开发｜AI 辅助开发</p><p><a href="https://github.com/zzm041/enterprise-knowledge-base">github.com/zzm041/enterprise-knowledge-base</a></p></div>
+  </div>
+</footer>
 
 <script>
 const DATA = __EKB_DATA__;
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v) => (typeof v === 'number' ? v.toFixed(2) : v);
+function chip(text) { return '<span class="chip">' + esc(text) + '</span>'; }
 
-function chips(){
-  const c = DATA.meta.chips || [];
-  $('chips').innerHTML = c.map(x => `<span class="chip ${x.tone||''}">${esc(x.text)}</span>`).join('');
-  $('meta-line').textContent = DATA.meta.line;
-}
-
-function reqBlock(){
-  const r = DATA.demo.request;
-  $('req-block').textContent = r.method + ' ' + r.path + '\n'
-    + 'Authorization: Bearer <本地随机令牌，runtime/ 内生成，Git 忽略>\n'
-    + 'Content-Type: application/json\n\n'
-    + JSON.stringify(r.body, null, 2);
-  $('demo-tag').textContent = DATA.demo.status + ' · ' + DATA.demo.checks.length + ' 项';
-  $('demo-checks-count').textContent = DATA.demo.checks.length + ' checks';
-  $('demo-checks').innerHTML = DATA.demo.checks.map(c =>
-    `<li><span class="tick">PASS</span><span>${esc(c)}</span></li>`).join('');
-}
-
-function respBlock(){
-  const a = DATA.demo.answer;
-  const obj = {
-    status: a.status, answer_mode: a.answer_mode, answer: a.answer,
-    citations: a.citations, trace: a.trace, request_id: '<omitted>'
-  };
-  $('resp-block').textContent = JSON.stringify(obj, null, 2);
-  const c = a.citations[0] || {};
-  $('cit-table').innerHTML = [
-    ['document_id / chunk_id', c.document_id + ' / ' + c.chunk_id],
-    ['标题 · 版本', c.title + ' · v' + c.version],
-    ['字符偏移', c.start + ' – ' + c.end],
-    ['原文摘录', c.excerpt],
-    ['权限复核', a.trace.permission_recheck],
-  ].map(([k,v]) => `<tr><th style="width:38%">${esc(k)}</th><td class="mono">${esc(v)}</td></tr>`).join('');
-}
-
-function traceTable(){
-  const t = DATA.demo.answer.trace;
-  const rows = [
-    ['retrieval_mode', t.retrieval_mode],
-    ['rerank', t.rerank],
-    ['eligible_chunks', t.eligible_chunks],
-    ['ranked_chunk_ids', JSON.stringify(t.ranked_chunk_ids)],
-    ['词法覆盖 min / max', t.min_lexical_coverage + ' / ' + t.max_lexical_coverage],
-    ['permission_recheck', t.permission_recheck],
-    ['total_ms', t.total_ms],
-  ];
-  $('trace-table').innerHTML = rows.map(([k,v]) =>
-    `<tr><th style="width:46%">${esc(k)}</th><td class="mono">${esc(v)}</td></tr>`).join('');
-}
-
-function badcase(){
-  const b = DATA.demo.bad_case;
-  $('badcase').innerHTML = `
-    <table>
-      <tr><th style="width:34%">问题</th><td>${esc(b.question)}</td></tr>
-      <tr><th>文档里存在答案</th><td class="mono">${esc(b.expected_source)}</td></tr>
-      <tr><th>系统实际返回</th><td><span class="pill warn">${esc(b.actual_status)}</span></td></tr>
-      <tr><th>性质</th><td>${esc(b.limitation)}</td></tr>
-    </table>
-    <p class="xs muted" style="margin-top:10px">这是<strong>词法检索的漏答</strong>，不是"正确地拒绝了不支持的问题"。把它放在这里而不是删掉，是因为它界定了这套系统的能力上限。</p>`;
-  const arch = DATA.demo.after_archive;
-  $('badcase').innerHTML += `<p class="xs muted">归档后同一问题：<span class="pill ok">${esc(arch.status)}</span> 且 citations 为空 — 归档即退出召回，这条是被断言过的。<span class="pill ok">server_stopped: ${esc(String(DATA.demo.server_stopped))}</span></p>`;
-}
-
-function pipeline(){
-  $('pipe').innerHTML = DATA.pipeline.map((s,i) => `
-    <div class="step ${s.optional?'opt':''}"><span class="ix">${String(i+1).padStart(2,'0')}</span>
-      <div class="t">${esc(s.title)}</div><div class="d">${esc(s.detail)}</div></div>`).join('');
-}
-
-function perms(){
-  $('perm-table').innerHTML = '<tr><th>动作</th><th>主体</th><th class="rt">结果</th><th>含义</th></tr>'
-    + DATA.permissions.map(p => `<tr><td>${esc(p.action)}</td><td class="mono">${esc(p.actor)}</td>
-        <td class="rt"><span class="pill ${p.tone}">${esc(p.result)}</span></td><td class="muted xs">${esc(p.meaning)}</td></tr>`).join('');
-  $('perm-quote').textContent = DATA.perm_note;
-}
-
-function metrics(){
+function initOverview() {
+  const q = DATA.demo && DATA.demo.request && DATA.demo.request.body ? DATA.demo.request.body.question : 'restoration checksum review';
+  $('demo-question').textContent = 'POST /query · question: "' + q + '"';
+  const answer = DATA.demo && DATA.demo.answer ? DATA.demo.answer : {};
+  const text = answer.status === 'insufficient_knowledge' ? 'insufficient_knowledge' : (answer.text || answer.answer_text || answer.answer || '（见仓库演示响应）');
+  $('demo-answer').textContent = typeof text === 'string' ? text : JSON.stringify(text);
+  const cites = (answer.citations || []).slice(0, 4);
+  $('demo-citations').innerHTML = cites.length ? cites.map((c, i) => {
+    const label = (c.document_id || c.document || c.title || 'doc') + ' · v' + (c.version || '?') + ' · ' + (c.start != null ? c.start + '-' + c.end : '');
+    return '<span class="cite">[' + (i + 1) + '] ' + esc(label) + '</span>';
+  }).join('') : '<span class="cite">引用信息见仓库演示报告</span>';
   const m = DATA.eval.metrics;
-  const items = [
-    ['Recall@4', m.recall_at_k.toFixed(2), '20 个可答题里前 4 命中率'],
-    ['MRR@4', m.mrr_at_k.toFixed(2), '首个相关结果的平均倒数排名'],
-    ['nDCG@4', m.ndcg_at_k.toFixed(2), '排序质量（含位置折扣）'],
-    ['负向拒答', (m.negative_refusal_rate*100).toFixed(0)+'%', m.negative_count + ' 道不该答的题，全部拒答'],
+  const stats = [
+    [DATA.eval.cases_total, '题 · 合成开发集（' + m.answerable_count + ' 可答 / ' + m.negative_count + ' 负向）'],
+    [pct(m.recall_at_k), 'BM25 Recall@' + m.k],
+    [pct(m.negative_refusal_rate), '负向拒答率（' + Math.round(m.negative_refusal_rate * m.negative_count) + '/' + m.negative_count + '）'],
+    [DATA.test_suite.passed, '项测试（仓库冻结校验记录）']
   ];
-  $('metrics').innerHTML = items.map(([l,v,s]) =>
-    `<div class="metric"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div><div class="sub">${esc(s)}</div></div>`).join('');
-  $('eval-run-id').textContent = 'run ' + DATA.eval.run_id + ' · ' + DATA.eval.retrieval_mode + ' / ' + DATA.eval.answer_mode;
-  $('dataset-table').innerHTML = [
-    ['题目总数', DATA.eval.cases_total + '（可答 ' + DATA.eval.metrics.answerable_count + ' / 负例 ' + DATA.eval.metrics.negative_count + '）'],
-    ['知识库文档', DATA.eval.corpus_docs + ' 篇（含跨租户、错工作区、内部可见三类干扰项）'],
-    ['candidate_k → top_k', DATA.eval.candidate_k + ' → ' + DATA.eval.top_k],
-    ['延迟 中位 / 最大', DATA.eval.latency_ms.median + ' ms / ' + DATA.eval.latency_ms.max + ' ms'],
-    ['corpus sha256', DATA.eval.corpus_sha256.slice(0,16) + '…'],
-    ['cases sha256', DATA.eval.cases_sha256.slice(0,16) + '…'],
-    ['数据集性质', DATA.eval.dataset_kind],
-  ].map(([k,v]) => `<tr><th style="width:38%">${esc(k)}</th><td class="mono">${esc(v)}</td></tr>`).join('');
-  $('badcase-table').innerHTML = '<tr><th>题号</th><th>为什么坏</th></tr>'
-    + DATA.eval.bad_cases.map(b => `<tr><td class="mono">${esc(b.id)}</td><td class="muted xs">${esc(b.reason)}</td></tr>`).join('');
-  $('cases-table').innerHTML = '<tr><th>题号</th><th>状态</th><th class="rt">ranked</th><th class="rt">ms</th></tr>'
-    + DATA.eval.sample_cases.map(c => `<tr><td class="mono">${esc(c.id)}</td>
-        <td><span class="pill ${c.status==='answered'?'ok':'warn'}">${esc(c.status)}</span></td>
-        <td class="rt mono">${esc(JSON.stringify(c.ranked))}</td><td class="rt mono">${c.total_ms}</td></tr>`).join('');
-  const ab = DATA.eval.ablation;
-  $('ablation-table').innerHTML = '<tr><th>配置</th><th class="rt">Recall@4</th><th class="rt">MRR@4</th><th class="rt">nDCG@4</th><th class="rt">负向拒答</th><th>运行</th></tr>'
-    + ab.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="rt mono">${r.recall.toFixed(2)}</td>
-        <td class="rt mono">${r.mrr.toFixed(2)}</td><td class="rt mono">${r.ndcg.toFixed(2)}</td>
-        <td class="rt mono">${r.refusal.toFixed(3)}</td><td class="mono xs">${esc(r.run_id)}</td></tr>`).join('');
-  $('ablation-note').textContent = ab.note;
-  $('repeat-table').innerHTML = '<tr><th>运行</th><th class="rt">Recall</th><th class="rt">MRR</th><th class="rt">nDCG</th><th class="rt">拒答</th></tr>'
-    + DATA.eval.repeat_runs.map(r => `<tr><td class="mono">${esc(r.run_id)}</td>
-        <td class="rt mono">${r.recall.toFixed(2)}</td><td class="rt mono">${r.mrr.toFixed(2)}</td>
-        <td class="rt mono">${r.ndcg.toFixed(2)}</td><td class="rt mono">${r.refusal.toFixed(2)}</td></tr>`).join('');
+  $('stats').innerHTML = stats.map(s => '<div class="stat"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>').join('');
 }
 
-function checks_lists(){
-  $('limits').innerHTML = DATA.limits.map(x => `<li><span class="tick">·</span><span>${esc(x)}</span></li>`).join('');
-  $('bounds').innerHTML = DATA.bounds.map(x => `<li><span class="tick">·</span><span>${esc(x)}</span></li>`).join('');
+function initPipeline() {
+  const steps = DATA.pipeline || [];
+  $('pipeline').innerHTML = steps.map((s, i) => {
+    const el = '<div class="step' + (s.optional ? ' opt' : '') + '"><span class="ix">' + String(i + 1).padStart(2, '0') + (s.optional ? ' · 可选' : '') + '</span><div class="t">' + esc(s.title) + '</div><div class="d">' + esc(s.detail) + '</div></div>';
+    return el + (i < steps.length - 1 ? '<span class="arrow">→</span>' : '');
+  }).join('');
 }
 
-function cmds(){
-  $('cmd-l1').textContent = DATA.commands.l1;
-  $('cmd-l2').textContent = DATA.commands.l2;
-  $('prov-table').innerHTML = '<tr><th>指标 / 事实</th><th>值</th><th>出处（文件 · 字段）</th></tr>'
-    + DATA.provenance.map(p => `<tr><td class="xs">${esc(p.claim)}</td>
-        <td class="mono">${esc(p.value)}</td>
-        <td class="mono xs">${esc(p.source)}<br><span class="muted">${esc(p.field)}</span></td></tr>`).join('');
+function initEval() {
+  const e = DATA.eval;
+  const m = e.metrics;
+  $('eval-chips').innerHTML = ['检索：' + e.retrieval_mode, '回答：' + e.answer_mode, 'K = ' + m.k, '语料 ' + e.corpus_docs + ' 篇', 'run ' + e.run_id].map(chip).join('');
+  const metricItems = [
+    [pct(m.recall_at_k), 'Recall@' + m.k, 'BM25 · 抽取式'],
+    [pct(m.mrr_at_k), 'MRR@' + m.k, 'BM25 · 抽取式'],
+    [pct(m.ndcg_at_k), 'nDCG@' + m.k, 'BM25 · 抽取式'],
+    [pct(m.negative_refusal_rate), '负向拒答率', Math.round(m.negative_refusal_rate * m.negative_count) + ' / ' + m.negative_count]
+  ];
+  $('eval-metrics').innerHTML = metricItems.map(x => '<div class="metric"><div class="v">' + esc(x[0]) + '</div><div class="l">' + esc(x[1]) + '</div><div class="s">' + esc(x[2]) + '</div></div>').join('');
+  $('eval-mode').textContent = '当前基线：' + e.retrieval_mode + ' / ' + e.answer_mode + '，28 题中 ' + m.answerable_count + ' 道可答、' + m.negative_count + ' 道负向；负向拒答 ' + Math.round(m.negative_refusal_rate * m.negative_count) + '/' + m.negative_count + '。';
+  $('eval-dataset').textContent = '数据集：人工编写的合成开发集，不是独立盲测（' + e.dataset_kind + '）。';
+  const bad = e.bad_cases || [];
+  $('bad-cases').innerHTML = bad.length ? '<h4 style="margin:16px 0 6px;font-size:14px">已知坏例</h4><ul>' + bad.map(b => '<li><span class="mono">' + esc(b.id) + '</span>：' + esc(b.reason) + '</li>').join('') + '</ul>' : '';
+  const rows = e.ablation && e.ablation.rows ? e.ablation.rows : [];
+  $('ablation').innerHTML = rows.length ? '<h4 style="margin:16px 0 6px;font-size:14px">覆盖门槛开关对比</h4><table><thead><tr><th>配置</th><th>Recall</th><th>MRR</th><th>nDCG</th><th>负向拒答</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + esc(r.label) + '</td><td>' + pct(r.recall) + '</td><td>' + pct(r.mrr) + '</td><td>' + pct(r.ndcg) + '</td><td>' + pct(r.refusal) + '</td></tr>').join('') + '</tbody></table>' : '';
+  $('eval-run').textContent = '基线 run: ' + e.run_id + ' · 页面数据来自 showcase/data.json';
+  $('cmd-l1').textContent = (DATA.commands && DATA.commands.l1) || '';
+  $('cmd-l2').textContent = (DATA.commands && DATA.commands.l2) || '';
+  const prov = DATA.provenance || [];
+  $('provenance').innerHTML = prov.length ? '<table><thead><tr><th>主张</th><th>数值</th><th>来源</th></tr></thead><tbody>' + prov.map(p => '<tr><td>' + esc(p.claim) + '</td><td class="mono">' + esc(p.value) + '</td><td class="mono">' + esc(p.source) + ' · ' + esc(p.field) + '</td></tr>').join('') + '</tbody></table>' : '';
 }
 
-function footer(){
-  $('foot-lines').innerHTML = DATA.footer.lines.map(l => `<p class="mono">${esc(l)}</p>`).join('');
-  $('foot-sha').textContent = DATA.footer.sha;
+function initEvidence() {
+  const labels = {'startup':'启动本地演示服务','anonymous denial':'匿名访问被拒绝（401）','create/ingest':'写入并索引文档','citation':'返回精确引用','cross-tenant read denial':'跨租户读取被拒绝（404）','reader write denial':'只读角色写操作被拒绝（403）','known lexical paraphrase bad case':'已知口语改写坏例：拒答','unsupported format':'不支持的格式被拒绝','process restart persistence':'进程重启后数据保留','archive exclusion':'归档文档退出召回'};
+  const checks = DATA.demo && DATA.demo.checks ? DATA.demo.checks : [];
+  $('demo-checks').innerHTML = checks.map(c => {
+    const raw = typeof c === 'string' ? c : (c.name || c.id || c.step || c.description || 'check');
+    const name = labels[raw] || raw;
+    const detail = typeof c === 'string' ? '' : (c.detail || c.passed || c.status || '');
+    return '<li><span class="tick">✓</span><span><b>' + esc(name) + '</b>' + (detail ? '<br><span class="mono" style="color:var(--muted)">' + esc(typeof detail === 'object' ? JSON.stringify(detail) : detail) + '</span>' : '') + '</span></li>';
+  }).join('');
+  const perms = DATA.permissions || [];
+  $('perm-rows').innerHTML = perms.map(p => '<tr><td>' + esc(p.action) + '</td><td><span class="pill">' + esc(p.result) + '</span></td><td>' + esc(p.meaning) + '</td></tr>').join('');
+  $('perm-note').textContent = DATA.perm_note || '';
+  const footer = DATA.footer || {};
+  const lines = footer.lines || [];
+  $('footer-lines').innerHTML = lines.map(l => '<p>' + esc(l) + '</p>').join('') + (footer.sha ? '<p class="mono">' + esc(footer.sha) + '</p>' : '');
 }
 
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-copy]');
-  if(!b) return;
-  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => {
-    const t = $('toast'); t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'), 1100);
-  });
-});
-
-[chips, reqBlock, respBlock, traceTable, badcase, pipeline, perms, metrics, checks_lists, cmds, footer].forEach(f => f());
+initOverview();
+initPipeline();
+initEval();
+initEvidence();
 </script>
 </body>
 </html>

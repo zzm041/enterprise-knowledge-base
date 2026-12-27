@@ -22,7 +22,7 @@
         "tone": "ok"
       }
     ],
-    "line": "基线提交 b2d99f18f946（2026-11-11 16:03）· 分支 codex/ekb-handoff-20261110 · 证据 run 20261028T184235Z-6e6351 · 页面数字与 data.json 同源、可复算"
+    "line": "基线提交 85c7647b631a（2026-12-13 06:56）· 分支 codex/ekb-handoff-20261110 · 证据 run 20261028T184235Z-6e6351 · 页面数字与 data.json 同源、可复算"
   },
   "demo": {
     "status": "PASS",
@@ -408,7 +408,7 @@
   "footer": {
     "lines": [
       "本页由 scripts/build_showcase.py 生成：只读 reports/ 与 evaluation/，不修改任何冻结文件，不联网。",
-      "基线分支 codex/ekb-handoff-20261110 · HEAD b2d99f18f9464e5caf26c27cc3f4ba6759598ba9 · 冻结提交 9f3993b8b038（Portfolio Freeze）",
+      "基线分支 codex/ekb-handoff-20261110 · HEAD 85c7647b631af2be11818ef33ac7c331cd21abca · 冻结提交 9f3993b8b038（Portfolio Freeze）",
       "复算入口：showcase/README.md · 一键核验：scripts/verify_showcase.py"
     ],
     "sha": "证据指纹 corpus fc346fcda08a8527… · cases f8389b7047e0c2c0… （可 Get-FileHash 复算）"
